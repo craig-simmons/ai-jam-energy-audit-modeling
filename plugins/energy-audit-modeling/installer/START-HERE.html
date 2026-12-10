@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Energy Audit Modeling Setup</title>
+<style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--line:#e1e0d9;--warn:#fff4dc;--warnline:#eda100;--panel:#f4f3ef}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--line:#383835;--warn:#33280f;--warnline:#c98500;--panel:#232321}}
+:root[data-theme="dark"]{--bg:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--line:#383835;--warn:#33280f;--warnline:#c98500;--panel:#232321}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:19px;margin:30px 0 8px}.sub{color:var(--ink2);margin:0 0 18px}
+.warn{background:var(--warn);border-left:4px solid var(--warnline);border-radius:8px;padding:12px 14px;margin:16px 0}
+ol li{margin:6px 0}code{background:var(--panel);padding:1px 5px;border-radius:4px;font-size:14px;word-break:break-all}
+.check{background:var(--panel);border-radius:8px;padding:12px 14px;margin:12px 0}
+</style></head><body><main>
+<h1>Energy audit modeling setup</h1>
+<p class="sub">For the K-12 Level 1 and Level 2 audit workflow. Two steps, then you talk to Claude.</p>
+
+<div class="warn"><b>This plugin runs in Claude Code only:</b> the <b>Code tab</b> of Claude Desktop, or the Claude
+Code command line. Cowork is not supported: the skills may list there, but the model server can't start.
+You don't upload the plugin in Customize &gt; Plugins; <code>install.bat</code> installs it into Claude Code for you.
+It does not change the openstudio-modeling plugin or its settings, if you have it.</div>
+
+<p><b>Get the folder first.</b> Open the Energy Audit Modeling folder on SharePoint and click <b>Download</b>.
+Right-click the downloaded zip, choose <b>Extract All</b>, and open the extracted folder. Don't run anything from
+SharePoint or a synced OneDrive folder.</p>
+
+<h2>1. IT installs OpenStudio Application 1.11</h2>
+<ol>
+<li>IT right-clicks <code>install.bat</code> in the extracted folder and chooses <b>Run as administrator</b>.</li>
+<li>It opens the OpenStudio Application 1.11 installer (it brings the OpenStudio command line and EnergyPlus).
+Whoever is at the keyboard reads and accepts its license. Nothing is accepted silently. Docker and WSL are not
+needed.</li>
+<li>That is all this run does. It does not install the plugin into Claude Code, Python, or anything in IT's own
+profile; that happens in step 2, under your own account. If OpenStudio Application 1.11 is already installed, it says
+so and stops.</li>
+</ol>
+
+<h2>2. Double-click install.bat yourself</h2>
+<ol>
+<li>First, open Claude Desktop, sign in, and open the <b>Code tab</b> once. The first time, Claude Desktop downloads
+Claude Code, which the installer uses. Then quit Claude Desktop (right-click its icon by the clock, Quit).</li>
+<li>Double-click <code>install.bat</code>. If Windows says "Windows protected your PC", click <b>More info</b>, then
+<b>Run anyway</b>.</li>
+<li>It installs Python 3.12 and its packages, puts the tools at <code>%LOCALAPPDATA%\CEG\energy-audit-modeling</code>,
+builds the model server there, and installs the plugin into your Claude Code (from a local marketplace named
+<code>ceg-local</code> at <code>%LOCALAPPDATA%\CEG\claude-marketplace</code>). The photo-review plugin comes from
+the same marketplace, so you don't install it separately.</li>
+<li>If you used version 0.3.x, it may ask whether to remove the old Docker model server entry. Type <b>Y</b> and
+press Enter to remove it (it saves a dated backup first). Anything else leaves it. If you uploaded 0.3.x in
+Customize &gt; Plugins, it first asks you to remove that copy there (see below).</li>
+</ol>
+<div class="check"><b>Check before moving on:</b> the last lines say <code>Done:</code> with a count, no red
+<code>!!</code> line appears, and one line reads <code>OK  Plugin in Claude Code</code>. When the folder holds a <code>photo-review-*.zip</code>,
+another reads <code>OK  Photo review in Claude Code</code>.</div>
+
+<h2>Then tell Claude</h2>
+<ol>
+<li>In Claude Desktop, open the <b>Code tab</b> and start a <b>new session</b>.</li>
+<li>Say <i>"Set up this project: <code>&lt;full path to the project folder&gt;</code>"</i>. Claude points the model server
+at that folder (it keeps a backup of the previous one) and checks the server. Do this once per project (a school or any other building).</li>
+<li>Start one more new session, so the model server starts with that project.</li>
+</ol>
+
+<h2>Checks and troubleshooting</h2>
+<div class="check"><b>Check:</b> in a new Code tab session, ask <i>"Which energy audit modeling skills do you
+have?"</i> You should see setting-up-a-project, exporting-model-results, running-batches and running-agent-jobs,
+plus image-verifier from photo-review. The ea1 report is its own plugin (energy-audit-report): install it from the
+CEG-Solutions/ceg-plugins marketplace. AMY weather (building-amy-weather) is the separate weather bundle, with its own installer. After a project is set up, ask <i>"Call get_server_status on openstudio-mcp."</i>
+It should answer with the server's status.</div>
+<ul>
+<li><b>"Claude Code isn't on this computer yet":</b> open Claude Desktop, sign in, open the Code tab once, quit
+Claude Desktop, and run <code>install.bat</code> again. If it then prints two lines starting with
+<code>/plugin</code>, open a new Code tab session and paste each line, one at a time. Then start another new
+session.</li>
+<li><b>"an older energy-audit-modeling is installed from a Customize &gt; Plugins upload":</b> that is the 0.3.x
+copy. In Claude Desktop, open Customize &gt; Plugins, remove energy-audit-modeling, and run <code>install.bat</code>
+again. Until you do, it keeps the old Docker model server entry, because that copy still uses it.</li>
+<li><b>"already installed from another marketplace":</b> you already have this plugin from somewhere else (for
+example GitHub). The installer leaves that copy alone, so you don't get two model servers. Keep using it, or
+uninstall it with the command the message gives (copy it whole, with the quotes) and run <code>install.bat</code>
+again.</li>
+<li><b>Every run says "Administrator run: installs OpenStudio Application 1.11 only":</b> your own account always runs elevated. Open a command window in the extracted folder and run <code>install.bat --user</code>.</li>
+<li><b>The skills don't show in a new session:</b> run <code>install.bat</code> again and read its
+"Plugin in Claude Code" line. If it says OK and they still don't show, quit Claude Desktop from the system tray
+(right-click its icon by the clock, Quit) and open it again; a window that was open during the install may not have
+reloaded its plugin list.</li>
+<li><b>The server isn't connected:</b> start a new session and ask again. If it still fails, send Mat what Claude
+reports, or the output of the <code>--check</code> command the installer printed.</li>
+<li><b>"Restart Claude Desktop" in the to-do list:</b> this only comes up when Claude uses a copy of the plugin
+from somewhere other than <code>install.bat</code>, which starts the model server with the <code>python</code> on
+your PATH. Quit Claude Desktop from the system tray and open it again so it sees the new PATH.</li>
+<li><b>"OpenStudio 3.11 not found":</b> step 1 hasn't happened yet. Ask IT to run <code>install.bat</code> as
+administrator.</li>
+<li><b>"Setup files not found":</b> the zip wasn't extracted. Extract All, then run from the extracted folder.</li>
+<li><b>A red <code>!!</code> line:</b> send Mat <code>%LOCALAPPDATA%\CEG\energy-audit-modeling-install.log</code>.</li>
+<li><b>Old Docker entry, if you answered No:</b> run <code>install.bat</code> again and answer Y.</li>
+<li><b>NLR key:</b> this plugin doesn't need one. Actual-year (AMY) weather is the separate weather bundle
+(energy-audit-weather), and its installer asks for your own key.</li>
+</ul>
+
+<h2>Optional: the Docker route</h2>
+<p>Nobody needs this. If you still want the container version of the model server, install Docker Desktop yourself
+and run <code>install.bat --with-docker</code> from a command window; it pulls the image (about 5.8 GB). Docker
+Desktop needs a paid subscription for organizations of 250+ employees or $10 million+ in revenue, so confirm
+licensing first.</p>
+</main></body></html>

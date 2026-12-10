@@ -1,0 +1,5 @@
+{
+ "completed_status": "Success",
+ "seed_file": "fixture_model.osm",
+ "weather_file": "files/fixture_weather.epw"
+}

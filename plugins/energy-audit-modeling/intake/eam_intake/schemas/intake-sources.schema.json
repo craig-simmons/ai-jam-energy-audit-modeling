@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "eam/intake-sources.schema.json",
+  "title": "inputs/intake-sources.json: what the client sent and how intake reads it",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "school", "inventory", "bills"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "school": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "audit_level", "facts"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "audit_level": {"enum": [1, 2, 3]},
+        "facts": {"$ref": "audit-folder.schema.json#/$defs/facts"}
+      }
+    },
+    "inventory": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file"],
+          "properties": {
+            "file": {"type": "string"},
+            "sheet": {"type": ["string", "null"]},
+            "header_row": {"type": "integer", "minimum": 1},
+            "unit_id_column": {"type": ["string", "null"]}
+          }
+        }
+      ]
+    },
+    "bills": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["format", "dir"],
+            "properties": {
+              "format": {"const": "utility_bill_analysis"},
+              "dir": {"type": "string", "description": "the _analysis/intermediate folder utility-bill-analysis wrote"}
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["format", "file", "electric_sheet_prefix", "electric_columns"],
+            "properties": {
+              "format": {"const": "fea_district_workbook"},
+              "file": {"type": "string"},
+              "electric_sheet_prefix": {"type": "string"},
+              "electric_columns": {"type": "array", "items": {"type": "string"}},
+              "fuel_sheet_prefix": {"type": "string"},
+              "fuel_columns": {"type": "array", "items": {"type": "string"}},
+              "fuel": {"type": "string"},
+              "fuel_unit": {"type": "string"}
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["format", "file", "fuel", "columns"],
+            "properties": {
+              "format": {"const": "utility_export"},
+              "file": {"type": "string"},
+              "sheet": {"type": ["string", "null"]},
+              "header_row": {"type": "integer", "minimum": 1},
+              "record_type": {"enum": ["period", "delivery", "total"]},
+              "fuel": {"type": "string"},
+              "unit": {"type": "string"},
+              "account": {"type": "string"},
+              "meter": {"type": "string"},
+              "columns": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["quantity"],
+                "properties": {
+                  "start_read": {"type": "string"}, "end_read": {"type": "string"},
+                  "delivery_date": {"type": "string"}, "quantity": {"type": "string"}, "unit": {"type": "string"},
+                  "cost": {"type": "string"}, "peak_kw": {"type": "string"}, "account": {"type": "string"},
+                  "meter": {"type": "string"}
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["format", "file", "mapping_ruling"],
+            "properties": {
+              "format": {"const": "claude_mapped"},
+              "file": {"type": "string"},
+              "mapping_ruling": {"type": "string", "pattern": "^INT-\\d+$"}
+            }
+          }
+        ]
+      }
+    }
+  }
+}

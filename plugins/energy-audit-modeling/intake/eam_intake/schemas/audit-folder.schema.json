@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "eam/audit-folder.schema.json",
+  "title": "audit-folder.json: the school folder's root record (writer: intake only)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "layout_version", "written_by", "audit_level", "school", "sources_sha256"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "layout_version": {"const": 1},
+    "written_by": {"$ref": "#/$defs/written_by"},
+    "audit_level": {"enum": [1, 2, 3], "description": "ASHRAE 211 audit level; sets how strongly modeling recommends Guideline 14"},
+    "sources_sha256": {"$ref": "#/$defs/sha256", "description": "fingerprint of inputs/intake-sources.json when intake last ran"},
+    "school": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "facts"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "facts": {"$ref": "#/$defs/facts"}
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "written_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "version"],
+      "properties": {"tool": {"const": "eam-intake"}, "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"}}
+    },
+    "facts": {
+      "type": "object",
+      "description": "basic facts, each with its source; suggested keys: gross_floor_area_ft2, year_built, address, district, building_type, occupants, calendar",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value", "source"],
+        "properties": {
+          "value": {},
+          "source": {"type": "string", "minLength": 1, "description": "folder-relative file the fact came from"},
+          "page": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}

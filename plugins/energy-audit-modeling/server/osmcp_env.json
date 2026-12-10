@@ -1,0 +1,28 @@
+{
+  "env": {
+    "OPENSTUDIO_MCP_RUN_ROOT": "${SCHOOL}/runs",
+    "OPENSTUDIO_MCP_INPUT_ROOT": "${SCHOOL}/inputs",
+    "OPENSTUDIO_MCP_MEASURES_DIR": "${SCHOOL}/measures",
+    "SKILLS_DIR": "${SKILLS}",
+    "COMSTOCK_MEASURES_DIR": "${SCHOOL}/comstock-empty",
+    "COMMON_MEASURES_DIR": "${SCHOOL}/common-empty",
+    "GBXML_MEASURES_DIR": "${SCHOOL}/gbxml-empty",
+    "GBXML_SEED_OSM": "${SCHOOL}/gbxml-empty/seed_empty.osm",
+    "OSCLI_GEMFILE": "${SCHOOL}/oscli/Gemfile",
+    "OSCLI_GEM_PATH": "${SCHOOL}/oscli/gems",
+    "OSMCP_SANDBOX": "off",
+    "MCP_TRANSPORT": "stdio",
+    "PYTHONUNBUFFERED": "1"
+  },
+  "path_prepend": ["${OPENSTUDIO_BIN}"],
+  "notes": [
+    "Copied from the DF-01 spike's env.json. ${SCHOOL} is the project folder (school.json's school_dir), ${SKILLS} the bundled NLR skills folder (SKILLS_DIR is dropped when none exists), ${OPENSTUDIO_BIN} the OpenStudio 3.11 bin folder.",
+    "The three folder variables are overridden by the inputs/runs/measures in school.json when set.",
+    "OSCLI_GEMFILE and OSCLI_GEM_PATH deliberately point at paths that do not exist: osmcp_run.py keys off that to drop the --bundle flags the 3.11 CLI rejects. A real Gemfile there would switch bundling back on.",
+    "Always set OPENSTUDIO_MCP_RUN_ROOT: config.py mkdirs it at import and the default /runs becomes C:/runs.",
+    "The server runs the bare name 'openstudio'; Windows finds it on the server process PATH, so path_prepend goes into the server's own env.",
+    "COMMON_MEASURES_DIR and COMSTOCK_MEASURES_DIR here are fallbacks: the launcher points each at its installed library (server/measure_libraries.json, unpacked by the installer to %LOCALAPPDATA%/CEG/openstudio-mcp/measures) when that copy has the pinned tag and commit. Without it the empty project folder keeps the server starting, and only those tools fail.",
+    "GBXML_MEASURES_DIR and GBXML_SEED_OSM stay on an empty folder: gbXML import (import_gbxml) is not supported yet, and --check says so.",
+    "Leave retention GC off (no --gc, OSMCP_RUN_RETENTION_DAYS unset): its root-sanity guard does not recognise Windows paths."
+  ]
+}

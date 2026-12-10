@@ -1,0 +1,23 @@
+RunPeriod,
+  Run Period 1,  !- Name
+  1,  !- Begin Month
+  1,  !- Begin Day of Month
+  ,  !- Begin Year
+  12,  !- End Month
+  31;  !- End Day of Month
+
+Output:Meter:MeterFileOnly,
+  Electricity:Facility,  !- Key Name
+  Daily;  !- Reporting Frequency
+
+Output:Meter:MeterFileOnly,
+  NaturalGas:Facility,  !- Key Name
+  Daily;  !- Reporting Frequency
+
+Output:Meter,
+  DistrictHeatingWater:Facility,  !- Key Name
+  Timestep;  !- Reporting Frequency
+
+Output:Meter,
+  DistrictCooling:Facility,  !- Key Name
+  Timestep;  !- Reporting Frequency

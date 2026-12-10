@@ -1,0 +1,15 @@
+{
+  "name": "energy-audit-modeling",
+  "version": "0.6.1-jam",
+  "description": "Energy audit modeling workflow tools that sit beside openstudio-modeling without changing it: the native openstudio-mcp model server (no Docker), intake and the project folder contracts, a parallel batch runner and agent jobs, and a deterministic exporter that turns a finished run into model-results.json with ASHRAE Guideline 14 statistics against the bills. The ea1 Level 1 report is the separate energy-audit-report plugin; AMY weather is the separate energy-audit-weather bundle.",
+  "author": {
+    "name": "Mat Coalson"
+  },
+  "keywords": [
+    "energy-audit",
+    "calibration",
+    "ashrae-guideline-14",
+    "energyplus",
+    "openstudio"
+  ]
+}

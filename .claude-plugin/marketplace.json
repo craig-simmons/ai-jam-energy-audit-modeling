@@ -1,0 +1,13 @@
+{
+  "name": "ai-jam-local",
+  "owner": {
+    "name": "AI Jam Energy Modeling team"
+  },
+  "plugins": [
+    {
+      "name": "energy-audit-modeling",
+      "source": "./plugins/energy-audit-modeling",
+      "description": "AI Jam experimental copy of energy-audit-modeling (0.6.1-jam)."
+    }
+  ]
+}

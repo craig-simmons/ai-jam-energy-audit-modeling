@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "eam/inventory-meta.schema.json",
+  "title": "inputs/inventory/inventory.meta.json (writer: intake)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "written_by", "inputs", "units", "outputs"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "written_by": {"$ref": "audit-folder.schema.json#/$defs/written_by"},
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "role", "sha256"],
+        "properties": {
+          "path": {"type": "string"},
+          "role": {"const": "client_inventory"},
+          "sha256": {"$ref": "audit-folder.schema.json#/$defs/sha256"}
+        }
+      }
+    },
+    "units": {"type": "integer", "minimum": 1, "description": "inventory rows, one per column of the wide table"},
+    "outputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inputs/inventory/inventory-long.csv", "inputs/inventory/inventory-wide.csv"],
+      "properties": {
+        "inputs/inventory/inventory-long.csv": {"$ref": "audit-folder.schema.json#/$defs/sha256"},
+        "inputs/inventory/inventory-wide.csv": {"$ref": "audit-folder.schema.json#/$defs/sha256"}
+      }
+    }
+  }
+}

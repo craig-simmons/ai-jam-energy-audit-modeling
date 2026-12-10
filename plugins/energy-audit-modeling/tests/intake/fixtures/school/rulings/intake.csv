@@ -1,0 +1,2 @@
+id,date,kind,subject,decision,evidence,basis,justification,ruled_by,supersedes,prev_hash
+INT-1,2026-01-15,mapping,bills-staged:inputs/bills/staged/oil-annual.csv@f5c01e77788523fe54791aade73eb4e15effa6ee1da25fbb01207e9525e06e7d,"Package the annual fuel oil figure on page 2 as one total record, 800 gal over calendar 2023.","inputs/client/fuel-summary.pdf, page 2",user,,EX,,0000000000000000000000000000000000000000000000000000000000000000

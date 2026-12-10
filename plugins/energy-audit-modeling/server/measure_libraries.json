@@ -1,0 +1,40 @@
+{
+  "notes": [
+    "The OpenStudio measure libraries the model server's common-measures and ComStock tools need. Upstream's Docker image installs the same libraries; a native install gets them from here.",
+    "installer/build_package.py downloads each archive, checks archive_sha256, keeps only the 'keep' subfolder without any tests/ folders, adds the license file and a provenance note, and writes measure-libraries/<name>-<tag>.zip.",
+    "installer/setup/eam_setup.py unpacks each zip to %LOCALAPPDATA%/CEG/openstudio-mcp/measures/<install_dir>/ and applies 'overlay' (a folder of the vendored server, relative to vendor/openstudio-mcp-src/mcp_server, copied over the named measure after deleting 'overlay_remove'), as upstream's Dockerfile does.",
+    "server/launch_openstudio_mcp.py points env_var at the installed copy, else the empty project folder in server/osmcp_env.json.",
+    "Tags were picked for OpenStudio 3.11.0 (its CLI embeds openstudio-standards 0.8.5 and openstudio-extension 0.9.x). gbxml-to-openstudio is left out on purpose: the repository has no license file."
+  ],
+  "libraries": [
+    {
+      "name": "openstudio-common-measures",
+      "repo": "https://github.com/NatLabRockies/openstudio-common-measures-gem",
+      "tag": "v0.13.0",
+      "commit": "8153fe450752d749c945afb451d1f00d51c37fb7",
+      "archive_url": "https://github.com/NatLabRockies/openstudio-common-measures-gem/archive/refs/tags/v0.13.0.tar.gz",
+      "archive_sha256": "eacca8bb9a93a963a970b6ef6aad20dcce9fbf77dfb8020e269ae93974c1b229",
+      "keep": "lib/measures",
+      "license": "LICENSE.md",
+      "install_dir": "openstudio-common-measures-v0.13.0",
+      "env_var": "COMMON_MEASURES_DIR"
+    },
+    {
+      "name": "comstock",
+      "repo": "https://github.com/NatLabRockies/ComStock",
+      "tag": "2025-3",
+      "commit": "b77c60d341c9b68c58c5d51e51b06f08f293d3cb",
+      "archive_url": "https://github.com/NatLabRockies/ComStock/archive/refs/tags/2025-3.tar.gz",
+      "archive_sha256": "7228cf67bcdbd40396e84f2455264937bb75d86bd1487bc07024706af0d66ffe",
+      "keep": "resources/measures",
+      "license": "LICENSE.txt",
+      "install_dir": "comstock-2025-3",
+      "env_var": "COMSTOCK_MEASURES_DIR",
+      "overlay": {
+        "measure": "create_typical_building_from_model",
+        "source": "skills/comstock/measures/create_typical_building_from_model",
+        "remove": ["measure.rb", "measure.xml", "README.md", "README.md.erb", "LICENSE.md"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "eam/bills-used.schema.json",
+  "title": "bills_used: the stamp every output built from bills records (top level, or under calibration in model-results.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["revision", "fingerprint"],
+  "properties": {
+    "revision": {"type": "integer", "minimum": 1},
+    "fingerprint": {"$ref": "audit-folder.schema.json#/$defs/sha256"}
+  }
+}

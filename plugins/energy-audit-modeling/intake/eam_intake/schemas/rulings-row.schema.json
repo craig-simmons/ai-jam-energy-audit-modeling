@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "eam/rulings-row.schema.json",
+  "title": "One row of rulings/<tool>.csv: append-only, one file per tool, each tool writes only its own",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "date", "kind", "subject", "decision", "evidence", "basis", "justification", "ruled_by",
+               "supersedes", "prev_hash"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^(INT|WX|PR|MOD|REP)-\\d+$", "description": "tool prefix and sequence number"},
+    "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "kind": {"enum": ["ruling", "signoff", "mapping", "correction"]},
+    "subject": {"type": "string", "minLength": 1, "description": "what is ruled on, as <topic>:<key>; for example weather:<sha256>, bills-usage:propane, bills-mapping:INT-2"},
+    "decision": {"type": "string", "minLength": 1, "description": "the user's own words for a sign-off"},
+    "evidence": {"type": "string"},
+    "basis": {"enum": ["", "verified", "assumed", "inferred", "calibrated", "user"]},
+    "justification": {"type": "string"},
+    "ruled_by": {"type": "string", "minLength": 1},
+    "supersedes": {"type": "string", "description": "id of the earlier row this one replaces; required for a correction"},
+    "prev_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of the previous row (64 zeros for the first)"}
+  }
+}

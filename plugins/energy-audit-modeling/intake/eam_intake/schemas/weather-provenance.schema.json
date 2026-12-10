@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "eam/weather-provenance.schema.json",
+  "title": "weather/<name>.epw.provenance.json (writer: weather tool; reader: modeling)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "epw_file", "epw_sha256", "kind", "basis", "publisher", "source_url", "ruling_id",
+               "tool", "tool_version"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "epw_file": {"type": "string", "description": "folder-relative path of the weather file"},
+    "epw_sha256": {"$ref": "audit-folder.schema.json#/$defs/sha256"},
+    "kind": {"enum": ["published", "built"], "description": "published passes without a sign-off only when the check identifies it; anything else counts as built"},
+    "basis": {"enum": ["typical", "actual", "spliced"], "description": "the weather basis calibration is graded on"},
+    "publisher": {"enum": ["NREL TMY3", "OneBuilding TMYx", null]},
+    "source_url": {"type": ["string", "null"], "description": "https download address of a published file"},
+    "ruling_id": {"type": ["string", "null"], "pattern": "^WX-\\d+$", "description": "the signed pick in rulings/weather.csv, for a built file"},
+    "tool": {"type": "string", "minLength": 1},
+    "tool_version": {"type": "string", "minLength": 1}
+  },
+  "if": {"properties": {"kind": {"const": "published"}}},
+  "then": {"properties": {"publisher": {"enum": ["NREL TMY3", "OneBuilding TMYx"]}, "source_url": {"type": "string"},
+                          "basis": {"const": "typical"}}},
+  "else": {"properties": {"ruling_id": {"type": "string"}}}
+}

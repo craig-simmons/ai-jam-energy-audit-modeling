@@ -1,0 +1,7 @@
+Tag,Item Name,Item Description,Room Name/Number,Serial Number,Manufacturer,Model Number,Size or Capacity,Installation Date
+RTU-1,Rooftop unit,"Packaged unit,  gas heat",Roof,EX1234567,ExampleAir,EA-120,10 ton,2012
+RTU-2,Rooftop unit,Packaged unit,Roof,EX1234568,ExampleAir,EA-120,10 ton,2012
+,Exhaust fan,Restroom exhaust,Roof,Unavailable,Unavailable,Unavailable,Unavailable,Unavailable
+WH-1,Water heater,Gas storage water heater,Mechanical 101,EXW99,ExampleHeat,W-75,75 gal,2018
+RTU-2,Rooftop unit,Second unit tagged RTU-2 on the roof plan,Roof,EX1234569,ExampleAir,EA-090,7.5 ton,2015
+,,,,,,,,

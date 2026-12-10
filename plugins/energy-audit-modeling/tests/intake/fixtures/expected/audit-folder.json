@@ -1,0 +1,25 @@
+{
+  "audit_level": 1,
+  "layout_version": 1,
+  "schema_version": 1,
+  "school": {
+    "facts": {
+      "gross_floor_area_ft2": {
+        "page": "1",
+        "source": "inputs/client/intake-form.pdf",
+        "value": 48000
+      },
+      "year_built": {
+        "page": "1",
+        "source": "inputs/client/intake-form.pdf",
+        "value": 1998
+      }
+    },
+    "name": "Example Elementary (synthetic)"
+  },
+  "sources_sha256": "23da69d256d13b626d61894d6ef4f187e72ac886bcd0367c102a7d4f40b83a10",
+  "written_by": {
+    "tool": "eam-intake",
+    "version": "1.0.0"
+  }
+}

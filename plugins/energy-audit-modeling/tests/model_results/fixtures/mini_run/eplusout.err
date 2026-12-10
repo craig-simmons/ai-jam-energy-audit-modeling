@@ -1,0 +1,4 @@
+Program Version,EnergyPlus, Version 25.2.0-cf7368216c, YMD=2026.10.20 03:01,
+   ** Warning ** Output:Meter: invalid Key Name="DISTRICTHEATINGWATER:FACILITY" - not found.
+   ** Warning ** Output:Meter: invalid Key Name="DISTRICTCOOLING:FACILITY" - not found.
+   ************* EnergyPlus Completed Successfully-- 4932047 Warning; 0 Severe Errors; Elapsed Time=00hr 01min 17.42sec

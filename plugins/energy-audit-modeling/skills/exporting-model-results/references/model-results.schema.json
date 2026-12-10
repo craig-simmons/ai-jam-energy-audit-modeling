@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ceg-solutions/energy-audit-modeling/model-results.schema.json",
+  "title": "model-results",
+  "description": "One finished OpenStudio/EnergyPlus run, exported by export_model_results. schema_version is an integer with a forward-compatible floor: readers accept any version >= the one they know and warn when it is higher. Adding a field never bumps it; renaming or removing one does. Energy is kBtu unless a field says otherwise. EnergyPlus source energy and emissions are deliberately absent: apply factors downstream from the real fuel.",
+  "type": "object",
+  "required": ["schema_version", "provenance", "floor_area", "fuels", "annual_end_uses",
+               "monthly_by_fuel", "monthly_peak_demand", "unmet_hours", "zones", "calibration",
+               "meters", "timeseries", "warnings", "gates", "passed"],
+  "properties": {
+    "schema_version": {"type": "integer", "minimum": 1},
+    "passed": {"type": "boolean", "description": "true when no gate failed"},
+    "demand_window_minutes": {"type": "integer", "minimum": 1},
+    "provenance": {
+      "type": "object",
+      "required": ["run_dir", "run_id", "energyplus_version", "exporter", "exporter_version", "sources"],
+      "properties": {
+        "run_dir": {"type": "string"},
+        "run_id": {"type": ["string", "null"]},
+        "run_status": {"type": ["string", "null"]},
+        "completed_at": {"type": ["string", "null"]},
+        "model_file": {"type": ["string", "null"]},
+        "openstudio_version": {"type": ["string", "null"]},
+        "energyplus_version": {"type": ["string", "null"]},
+        "energyplus_version_id": {"type": ["string", "null"]},
+        "weather_file": {"type": ["string", "null"]},
+        "weather_station": {"type": ["string", "null"]},
+        "timesteps_per_hour": {"type": ["integer", "null"]},
+        "run_period_environments": {"type": "array", "items": {"type": "string"}},
+        "exporter": {"type": "string"},
+        "exporter_version": {"type": "string"},
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["file", "role", "sha256"],
+            "properties": {
+              "file": {"type": "string"},
+              "role": {"type": "string"},
+              "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "bytes": {"type": "integer"}
+            }
+          }
+        }
+      }
+    },
+    "floor_area": {
+      "type": "object",
+      "required": ["model_total_sf", "report_sf", "difference_pct", "warning"],
+      "properties": {
+        "model_total_sf": {"type": ["number", "null"]},
+        "model_conditioned_sf": {"type": ["number", "null"]},
+        "report_sf": {"type": "number", "exclusiveMinimum": 0},
+        "difference_pct": {"type": ["number", "null"], "description": "(model - report) / report * 100"},
+        "warning_threshold_pct": {"type": "number"},
+        "warning": {"type": "boolean"}
+      }
+    },
+    "fuels": {
+      "type": "array",
+      "description": "Every fuel with nonzero use or a fuel-map entry. Consumers print 'fuel', never 'eplus_fuel'. fuel is null only when the fuel_map gate failed.",
+      "items": {
+        "type": "object",
+        "required": ["eplus_fuel", "fuel", "proxy", "basis", "annual_kbtu"],
+        "properties": {
+          "eplus_fuel": {"$ref": "#/$defs/eplus_fuel"},
+          "fuel": {"type": ["string", "null"]},
+          "proxy": {"type": ["boolean", "null"]},
+          "basis": {"type": ["string", "null"]},
+          "annual_kbtu": {"type": "number"},
+          "annual_gj": {"type": "number"},
+          "has_meter_series": {"type": "boolean"},
+          "native_unit": {"type": "string"},
+          "kbtu_per_unit": {"type": "number", "exclusiveMinimum": 0},
+          "annual_native": {"type": "number"}
+        }
+      }
+    },
+    "annual_end_uses": {
+      "type": "array",
+      "description": "The 14 fixed EnergyPlus end-use categories by subcategory, per fuel listed in 'fuels'. Zero cells are kept.",
+      "items": {
+        "type": "object",
+        "required": ["end_use", "subcategory", "eplus_fuel", "fuel", "kbtu"],
+        "properties": {
+          "end_use": {"enum": ["Heating", "Cooling", "Interior Lighting", "Exterior Lighting",
+                               "Interior Equipment", "Exterior Equipment", "Fans", "Pumps",
+                               "Heat Rejection", "Humidification", "Heat Recovery", "Water Systems",
+                               "Refrigeration", "Generators"]},
+          "subcategory": {"type": "string"},
+          "eplus_fuel": {"$ref": "#/$defs/eplus_fuel"},
+          "fuel": {"type": ["string", "null"]},
+          "proxy": {"type": ["boolean", "null"]},
+          "kbtu": {"type": "number"}
+        }
+      }
+    },
+    "monthly_by_fuel": {
+      "type": "array",
+      "description": "Calendar-month energy from the finest facility meter in the SQL, weather-file run period only.",
+      "items": {
+        "type": "object",
+        "required": ["month", "eplus_fuel", "fuel", "kbtu", "source_frequency"],
+        "properties": {
+          "month": {"type": "integer", "minimum": 1, "maximum": 12},
+          "eplus_fuel": {"$ref": "#/$defs/eplus_fuel"},
+          "fuel": {"type": ["string", "null"]},
+          "proxy": {"type": ["boolean", "null"]},
+          "kbtu": {"type": "number"},
+          "native_quantity": {"type": "number"},
+          "native_unit": {"type": "string"},
+          "source_frequency": {"type": "string"}
+        }
+      }
+    },
+    "monthly_peak_demand": {
+      "type": "array",
+      "description": "Monthly peak on clock-aligned blocks of window_minutes (timesteps split in proportion to time). single_interval_peak_kw is the raw one-interval peak EnergyPlus would report.",
+      "items": {
+        "type": "object",
+        "required": ["month", "eplus_fuel", "peak_kw", "peak_end", "window_minutes"],
+        "properties": {
+          "month": {"type": "integer", "minimum": 1, "maximum": 12},
+          "eplus_fuel": {"$ref": "#/$defs/eplus_fuel"},
+          "fuel": {"type": ["string", "null"]},
+          "peak_kw": {"type": "number"},
+          "peak_end": {"type": "string"},
+          "window_minutes": {"type": "integer"},
+          "interval_minutes": {"type": "integer"},
+          "single_interval_peak_kw": {"type": "number"},
+          "single_interval_peak_end": {"type": "string"}
+        }
+      }
+    },
+    "unmet_hours": {
+      "type": "object",
+      "required": ["facility", "zones"],
+      "properties": {
+        "heating_tolerance_delta_c": {"type": ["number", "null"]},
+        "cooling_tolerance_delta_c": {"type": ["number", "null"]},
+        "facility": {"$ref": "#/$defs/unmet"},
+        "zones": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/unmet"},
+                  {"type": "object", "required": ["zone"], "properties": {"zone": {"type": "string"}}}]}},
+        "note": {"type": "string"}
+      }
+    },
+    "zones": {
+      "type": "array",
+      "description": "Zone list from the zone summary, with systems from the HVAC Topology report (object types, never parsed names).",
+      "items": {
+        "type": "object",
+        "required": ["zone", "air_loops", "zone_equipment"],
+        "properties": {
+          "zone": {"type": "string"},
+          "floor_area_sf": {"type": ["number", "null"]},
+          "conditioned": {"type": ["boolean", "null"]},
+          "multiplier": {"type": ["number", "null"]},
+          "air_loops": {"type": "array", "items": {"type": "object",
+                        "required": ["air_loop", "terminal_type"],
+                        "properties": {"air_loop": {"type": "string"}, "terminal_type": {"type": "string"},
+                                       "terminal_name": {"type": "string"}}}},
+          "zone_equipment": {"type": "array", "items": {"type": "object",
+                             "required": ["type", "name", "sub_component_types"],
+                             "properties": {"type": {"type": "string"}, "name": {"type": "string"},
+                                            "sub_component_types": {"type": "array", "items": {"type": "string"}}}}}
+        }
+      }
+    },
+    "topology_idle_zones": {
+      "type": "object",
+      "description": "Zones in the HVAC Topology report with no air loop and no zone equipment that the zone summary does not count as conditioned, set aside from topology_zone_count. A conditioned zone that lost its HVAC lands here too, so that gate warns when they pass warn_threshold_pct of the building. floor_area_sf is null for a zone absent from the zone summary.",
+      "required": ["zones", "floor_area_sf", "pct_of_building", "warn_threshold_pct"],
+      "properties": {
+        "zones": {"type": "array", "items": {"type": "object", "required": ["zone", "floor_area_sf"],
+                  "properties": {"zone": {"type": "string"}, "floor_area_sf": {"type": ["number", "null"]}}}},
+        "floor_area_sf": {"type": ["number", "null"]},
+        "pct_of_building": {"type": ["number", "null"]},
+        "warn_threshold_pct": {"type": "number"}
+      }
+    },
+    "air_loops": {
+      "type": "array",
+      "items": {"type": "object", "required": ["air_loop", "components"],
+                "properties": {"air_loop": {"type": "string"},
+                               "components": {"type": "array", "items": {"type": "object",
+                                              "required": ["level", "type", "name"],
+                                              "properties": {"level": {"enum": ["component", "sub_component", "sub_sub_component"]},
+                                                             "type": {"type": "string"}, "name": {"type": "string"}}}}}}
+    },
+    "sizing": {
+      "type": "object",
+      "properties": {
+        "zone_sensible_cooling": {"$ref": "#/$defs/sized_rows"},
+        "zone_sensible_heating": {"$ref": "#/$defs/sized_rows"},
+        "components": {"type": "array", "items": {"type": "object",
+                       "required": ["object_type", "name", "field", "units", "value"],
+                       "properties": {"object_type": {"type": "string"}, "name": {"type": "string"},
+                                      "field": {"type": "string"}, "units": {"type": "string"},
+                                      "value": {"$ref": "#/$defs/cell"}}}}
+      }
+    },
+    "calibration": {
+      "type": "object",
+      "required": ["status", "fuels"],
+      "description": "Reports may use the word 'calibrated' only when status is g14_pass; label is present only then.",
+      "properties": {
+        "status": {"enum": ["g14_pass", "g14_pass_provisional", "g14_fail", "not_assessed", "not_graded_typical_weather"],
+                   "description": "g14_pass_provisional: meets G14 but rests on assumptions the user has not signed (listed in provisional); no label until they are"},
+        "weather_basis": {"enum": ["actual", "typical", "unknown"]},
+        "label": {"const": "calibrated"},
+        "reason": {"type": "string"},
+        "method": {"type": "string"},
+        "thresholds": {"type": "object"},
+        "bills_file": {"type": "string"},
+        "bills_used": {"type": "object", "required": ["revision", "fingerprint"],
+                       "properties": {"revision": {"type": "integer"}, "fingerprint": {"type": "string"}},
+                       "description": "the canonical bills revision graded (intake's bills.meta.json); present only when --bills is the school's inputs/bills/bills.csv"},
+        "weather_basis_signed": {"enum": ["actual", "typical", "spliced"], "description": "the basis the user signed in the weather provenance record"},
+        "provisional": {"type": "array", "items": {"type": "string"}, "description": "unsigned assumptions the grade rests on, each naming the sign-off that makes it final"},
+        "weather_basis_source": {"type": "string", "description": "where weather_basis came from: the signed record, or the file's years when there is none"},
+        "weather_note": {"type": "string"},
+        "fuels": {"type": "array", "items": {"type": "object",
+                  "required": ["fuel", "status", "n", "nmbe_pct", "cvrmse_pct", "meets_g14", "periods"],
+                  "properties": {
+                    "fuel": {"type": "string"},
+                    "eplus_fuels": {"type": "array", "items": {"type": "string"}},
+                    "status": {"enum": ["assessed", "annual_only", "not_assessed", "not_graded_typical_weather"]},
+                    "method": {"enum": ["billing_periods", "calendarized_months", "annual_from_deliveries"]},
+                    "method_note": {"type": "string"},
+                    "provisional": {"type": "string"},
+                    "comparison": {"type": "object", "description": "annual_only: the fill-up window, bill and model kBtu, and difference_pct (positive = model reads low)"},
+                    "n": {"type": "integer"}, "p": {"type": "integer"}, "excluded": {"type": "integer"},
+                    "nmbe_pct": {"type": ["number", "null"]}, "cvrmse_pct": {"type": ["number", "null"]},
+                    "meets_g14": {"type": ["boolean", "null"], "description": "true or false only when status is assessed; null otherwise"}, "reason": {"type": "string"},
+                    "periods": {"type": "array", "items": {"type": "object"}}}}}
+      },
+      "if": {"properties": {"status": {"const": "g14_pass"}}},
+      "then": {"required": ["label"]},
+      "else": {"not": {"required": ["label"]}}
+    },
+    "meters": {
+      "type": "object",
+      "required": ["requested", "never_ran", "err_invalid_keys"],
+      "properties": {
+        "requested": {"type": "array", "items": {"type": "object", "required": ["name", "frequency"]}},
+        "never_ran": {"type": "array", "items": {"type": "object",
+                      "required": ["name", "frequency", "reason", "fails_gate"]}},
+        "err_invalid_keys": {"type": "array", "items": {"type": "object", "required": ["object", "key"]}},
+        "facility_series": {"type": "array"}
+      }
+    },
+    "run_errors": {"type": "object"},
+    "timeseries": {
+      "type": "array",
+      "description": "One CSV per frequency next to this file. Values are kBtu per interval.",
+      "items": {"type": "object", "required": ["file", "frequency", "rows", "sha256", "timestamp", "columns"],
+                "properties": {
+                  "file": {"type": "string"}, "frequency": {"type": "string"},
+                  "rows": {"type": "integer"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                  "timestamp": {"type": "string"},
+                  "columns": {"type": "array", "items": {"type": "object",
+                              "required": ["column", "eplus_fuel", "units", "aggregation", "source"]}}}}
+    },
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "gates": {
+      "type": "array",
+      "items": {"type": "object", "required": ["name", "status", "detail"],
+                "properties": {"name": {"type": "string"},
+                               "status": {"enum": ["pass", "warn", "fail", "skipped"]},
+                               "detail": {"type": "string"}}}
+    }
+  },
+  "$defs": {
+    "eplus_fuel": {"enum": ["Electricity", "NaturalGas", "Gasoline", "Diesel", "Coal", "FuelOilNo1",
+                            "FuelOilNo2", "Propane", "OtherFuel1", "OtherFuel2", "DistrictCooling",
+                            "DistrictHeatingWater", "DistrictHeatingSteam"]},
+    "unmet": {"type": "object",
+              "required": ["occupied_heating_h", "occupied_cooling_h"],
+              "properties": {"occupied_heating_h": {"type": ["number", "null"]},
+                             "occupied_cooling_h": {"type": ["number", "null"]},
+                             "heating_h": {"type": ["number", "null"]},
+                             "cooling_h": {"type": ["number", "null"]}}},
+    "cell": {"type": ["number", "string", "null"]},
+    "sized_rows": {"type": "array", "items": {"type": "object", "required": ["zone", "values"],
+                   "properties": {"zone": {"type": "string"},
+                                  "values": {"type": "array", "items": {"type": "object",
+                                             "required": ["field", "units", "value"],
+                                             "properties": {"field": {"type": "string"}, "units": {"type": "string"},
+                                                            "value": {"$ref": "#/$defs/cell"}}}}}}}
+  }
+}

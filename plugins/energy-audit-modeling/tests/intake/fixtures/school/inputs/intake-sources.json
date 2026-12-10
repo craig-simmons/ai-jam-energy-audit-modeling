@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "school": {
+    "name": "Example Elementary (synthetic)",
+    "audit_level": 1,
+    "facts": {
+      "gross_floor_area_ft2": {
+        "value": 48000,
+        "source": "inputs/client/intake-form.pdf",
+        "page": "1"
+      },
+      "year_built": {
+        "value": 1998,
+        "source": "inputs/client/intake-form.pdf",
+        "page": "1"
+      }
+    }
+  },
+  "inventory": {
+    "file": "inputs/client/equipment-inventory.csv",
+    "unit_id_column": "Tag"
+  },
+  "bills": [
+    {
+      "format": "utility_bill_analysis",
+      "dir": "inputs/bills/_analysis/intermediate"
+    },
+    {
+      "format": "utility_export",
+      "file": "inputs/bills/propane-deliveries.csv",
+      "record_type": "delivery",
+      "fuel": "propane",
+      "unit": "gal",
+      "account": "EX-LP-1",
+      "columns": {
+        "delivery_date": "Delivery Date",
+        "quantity": "Gallons",
+        "cost": "Amount"
+      }
+    },
+    {
+      "format": "claude_mapped",
+      "file": "inputs/bills/staged/oil-annual.csv",
+      "mapping_ruling": "INT-1"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "fingerprint": "d7cda34a01512655d08d1c56066210d49834f8450e692b96585ee0c988eae9c4",
+  "history": [
+    {
+      "fingerprint": "d7cda34a01512655d08d1c56066210d49834f8450e692b96585ee0c988eae9c4",
+      "revision": 1
+    }
+  ],
+  "inputs": [
+    {
+      "path": "inputs/bills/_analysis/intermediate/Example-School_100001_electric.csv",
+      "role": "uba_meter_csv",
+      "sha256": "1a24b32b08764dd938583a5de03f2d339d77acc8f2a4d9e9a217e6b869588743"
+    },
+    {
+      "path": "inputs/bills/_analysis/intermediate/Example-School_200002_gas.csv",
+      "role": "uba_meter_csv",
+      "sha256": "4c0e8078c667d62ab8a8c71016990170faa967007343e59e34e4813b8ac5a133"
+    },
+    {
+      "path": "inputs/bills/_analysis/intermediate/meter_metadata.json",
+      "role": "uba_meter_metadata",
+      "sha256": "ce3e874031bddddafd2e4bea1821ae486f678591330fd929d0382adb84389ab0"
+    },
+    {
+      "path": "inputs/bills/_analysis/intermediate/validation_report.md",
+      "role": "uba_validation",
+      "sha256": "86e7bced2b448c48324fdb398365f323e4636496452f2144907e5144a175f8f1"
+    },
+    {
+      "path": "inputs/bills/propane-deliveries.csv",
+      "role": "utility_export",
+      "sha256": "578c1993d0df2c99dde1d177d7b6b87fd6d4bc4a02c720a44a2b8a521593e7d1"
+    },
+    {
+      "path": "inputs/bills/staged/oil-annual.csv",
+      "role": "claude_mapped_staging",
+      "sha256": "f5c01e77788523fe54791aade73eb4e15effa6ee1da25fbb01207e9525e06e7d"
+    }
+  ],
+  "records": {
+    "delivery": 3,
+    "period": 24,
+    "total": 1
+  },
+  "revision": 1,
+  "schema_version": 1,
+  "written_by": {
+    "tool": "eam-intake",
+    "version": "1.0.0"
+  }
+}

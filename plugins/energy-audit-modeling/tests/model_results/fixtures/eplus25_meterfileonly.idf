@@ -1,0 +1,17 @@
+! Synthetic input that produced eplus25_meterfileonly.mtr: EnergyPlus 25.1.0 with
+! C:/openstudio-3.10.0/Examples/compact_osw/files/srrl_2013_amy.epw, Jan-Feb run period.
+! MeterFileOnly Daily goes to the .mtr only; Cumulative is named 'Cumulative <meter>' there.
+
+Version,25.1;
+SimulationControl,No,No,No,No,Yes,No,1;
+Building,B,0,Suburbs,0.04,0.4,FullInteriorAndExterior,25,6;
+Timestep,4;
+GlobalGeometryRules,UpperLeftCorner,Counterclockwise,Relative;
+RunPeriod,RP1,1,1,,2,28,,,Yes,Yes,No,Yes,Yes;
+ScheduleTypeLimits,Any,0,1,Continuous;
+Schedule:Constant,On,Any,1;
+Exterior:Lights,XL,On,1000,ScheduleNameOnly,General;
+Output:Meter:Cumulative,Electricity:Facility,Monthly;
+Output:Meter:MeterFileOnly,Electricity:Facility,Daily;
+Output:Meter,ExteriorLights:Electricity,Monthly;
+Output:SQLite,SimpleAndTabular;

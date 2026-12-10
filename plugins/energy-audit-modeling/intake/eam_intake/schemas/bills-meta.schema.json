@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "eam/bills-meta.schema.json",
+  "title": "inputs/bills/bills.meta.json: revision and fingerprint of bills.csv (writer: intake)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "written_by", "revision", "fingerprint", "records", "inputs", "history"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "written_by": {"$ref": "audit-folder.schema.json#/$defs/written_by"},
+    "revision": {"type": "integer", "minimum": 1, "description": "goes up by one each time bills.csv changes"},
+    "fingerprint": {"$ref": "audit-folder.schema.json#/$defs/sha256", "description": "sha256 of the bills.csv bytes"},
+    "records": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["period", "delivery", "total"],
+      "properties": {"period": {"type": "integer"}, "delivery": {"type": "integer"}, "total": {"type": "integer"}}
+    },
+    "inputs": {
+      "type": "array",
+      "description": "every file intake read for these bills, with its fingerprint",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "role", "sha256"],
+        "properties": {
+          "path": {"type": "string"},
+          "sha256": {"$ref": "audit-folder.schema.json#/$defs/sha256"},
+          "role": {"enum": ["uba_meter_csv", "uba_meter_metadata", "uba_validation", "district_workbook",
+                            "utility_export", "claude_mapped_staging"]}
+        }
+      }
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["revision", "fingerprint"],
+        "properties": {"revision": {"type": "integer"}, "fingerprint": {"$ref": "audit-folder.schema.json#/$defs/sha256"}}
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+[project]
+name = "openstudio-mcp"
+version = "1.3.1"
+description = "Thin MCP server around OpenStudio CLI with async runs and testable outputs."
+requires-python = ">=3.11"
+dependencies = [
+  "fastmcp>=3.1.0,<4.0",
+  "pydantic>=2.6",
+  "psutil>=5.9",
+  "jsonschema>=4.21",
+  "openstudio==3.11.0",
+  "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "pytest-timeout>=2.3.1",
+  "mcp",
+  "pyyaml>=6.0",
+  "pre-commit>=4.0",
+  "ruff>=0.6",
+]
+
+[project.scripts]
+openstudio-mcp = "mcp_server.server:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "unit: pure Python tests, no Docker/OpenStudio needed",
+    "integration: requires Docker + OpenStudio + MCP server",
+    "llm: requires Claude CLI + MCP server",
+    "sdk_probe: manual SDK-behaviour probes, run by hand on an OPENSTUDIO_VERSION bump (never in CI)",
+]
+
+[tool.mypy]
+explicit_package_bases = true
+
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "."}
+
+[tool.setuptools.packages.find]
+include = ["mcp_server*"]
+exclude = ["docker*", "tests*", "scripts*"]
+
+[tool.setuptools.package-data]
+"mcp_server.skills.analysis" = ["*.json"]
+"mcp_server.skills.comstock" = ["measures/**/*"]

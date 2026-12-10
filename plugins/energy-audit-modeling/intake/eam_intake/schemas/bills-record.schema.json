@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "eam/bills-record.schema.json",
+  "title": "One row of inputs/bills/bills.csv (writer: intake). Every column is a string; blank is empty.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record_id", "record_type", "fuel", "account", "meter", "start_read", "end_read", "delivery_date",
+               "quantity", "unit", "peak_kw", "cost", "source_file", "source_page", "source_row", "mapping",
+               "mapping_ruling", "span_basis"],
+  "properties": {
+    "record_id": {"type": "string", "pattern": "^B-[0-9a-f]{12}$", "description": "hash of type, fuel, account, meter and span; stable across revisions"},
+    "record_type": {"enum": ["period", "delivery", "total"]},
+    "fuel": {"enum": ["electricity", "natural_gas", "propane", "fuel_oil_2"]},
+    "account": {"type": "string"},
+    "meter": {"type": "string"},
+    "start_read": {"$ref": "#/$defs/date_or_blank", "description": "period and total: the record covers the day after start_read through end_read"},
+    "end_read": {"$ref": "#/$defs/date_or_blank"},
+    "delivery_date": {"$ref": "#/$defs/date_or_blank", "description": "delivery only"},
+    "quantity": {"$ref": "#/$defs/number"},
+    "unit": {"enum": ["kWh", "therm", "ccf", "mcf", "MMBtu", "kBtu", "gal"]},
+    "peak_kw": {"$ref": "#/$defs/number_or_blank", "description": "electricity only"},
+    "cost": {"$ref": "#/$defs/number_or_blank", "description": "US dollars; blank means the source gave none, 0 means zero"},
+    "source_file": {"type": "string", "minLength": 1},
+    "source_page": {"type": "string", "description": "page or sheet where known; 'not available' for utility-bill-analysis records"},
+    "source_row": {"type": "string", "pattern": "^\\d+(;\\d+)*$", "description": "the source row, or rows joined with ';' when bills in one usage month are summed"},
+    "mapping": {"enum": ["deterministic", "claude_mapped"]},
+    "mapping_ruling": {"type": "string", "description": "the approving mapping row in rulings/intake.csv; claude_mapped only"},
+    "span_basis": {"enum": ["", "stated", "fea_month_rule"], "description": "totals only: where the span came from"}
+  },
+  "allOf": [
+    {"if": {"properties": {"record_type": {"const": "delivery"}}},
+     "then": {"properties": {"delivery_date": {"$ref": "#/$defs/date"}, "start_read": {"const": ""}, "end_read": {"const": ""}}},
+     "else": {"properties": {"start_read": {"$ref": "#/$defs/date"}, "end_read": {"$ref": "#/$defs/date"}, "delivery_date": {"const": ""}}}},
+    {"if": {"properties": {"record_type": {"const": "total"}}},
+     "then": {"properties": {"span_basis": {"enum": ["stated", "fea_month_rule"]}}},
+     "else": {"properties": {"span_basis": {"const": ""}}}},
+    {"if": {"properties": {"mapping": {"const": "claude_mapped"}}},
+     "then": {"properties": {"mapping_ruling": {"pattern": "^INT-\\d+$"}}},
+     "else": {"properties": {"mapping_ruling": {"const": ""}}}}
+  ],
+  "$defs": {
+    "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "date_or_blank": {"type": "string", "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$"},
+    "number": {"type": "string", "pattern": "^-?\\d+(\\.\\d+)?$"},
+    "number_or_blank": {"type": "string", "pattern": "^(-?\\d+(\\.\\d+)?)?$"}
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "passed": false,
+  "gates": [
+    {"name": "run_completed", "status": "pass", "detail": "Completed Successfully"},
+    {"name": "fuel_map", "status": "pass", "detail": "2 fuels mapped"},
+    {"name": "topology_zone_count", "status": "fail", "detail": "topology zones not in the zone summary: Z STORAGE"},
+    {"name": "schema_valid", "status": "pass", "detail": "ok"}
+  ],
+  "fuels": [
+    {"eplus_fuel": "Electricity", "fuel": "Electricity", "proxy": false, "annual_kbtu": 4212345.0,
+     "annual_native": 1234567.891, "native_unit": "kWh"},
+    {"eplus_fuel": "NaturalGas", "fuel": "Propane", "proxy": true, "annual_kbtu": 496000.0,
+     "annual_native": 5432.1, "native_unit": "gal"}
+  ],
+  "annual_end_uses": [
+    {"end_use": "Interior Lighting", "eplus_fuel": "Electricity", "fuel": "Electricity", "kbtu": 1076568.598, "proxy": false, "subcategory": "General"},
+    {"end_use": "Fans", "eplus_fuel": "Electricity", "fuel": "Electricity", "kbtu": 582566.315, "proxy": false, "subcategory": "General"},
+    {"end_use": "Pumps", "eplus_fuel": "Electricity", "fuel": "Electricity", "kbtu": 8189.14, "proxy": false, "subcategory": "General"},
+    {"end_use": "Heating", "eplus_fuel": "NaturalGas", "fuel": "Propane", "kbtu": 496000.0, "proxy": true, "subcategory": "General"}
+  ],
+  "calibration": {
+    "status": "g14_fail",
+    "weather_basis": "actual",
+    "fuels": [
+      {"fuel": "Electricity", "nmbe_pct": 2.945, "cvrmse_pct": 17.083, "periods": 12}
+    ]
+  },
+  "unmet_hours": {
+    "facility": {"occupied_heating_h": 3.33, "occupied_cooling_h": 0.0},
+    "zones": []
+  },
+  "warnings": []
+}

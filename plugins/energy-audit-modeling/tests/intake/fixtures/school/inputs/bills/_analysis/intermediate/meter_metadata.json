@@ -1,0 +1,16 @@
+{
+  "Example-School_100001_electric.csv": {
+    "account_number": "EX-ACCT-0001",
+    "meter_number": "100001",
+    "provider": "Example Electric Co",
+    "rate": "GS-2",
+    "address": "100 Example Way, Anytown, ST 00000"
+  },
+  "Example-School_200002_gas.csv": {
+    "account_number": "EX-ACCT-0002",
+    "meter_number": "200002",
+    "provider": "Example Gas Co",
+    "rate": "C-1",
+    "address": "100 Example Way, Anytown, ST 00000"
+  }
+}

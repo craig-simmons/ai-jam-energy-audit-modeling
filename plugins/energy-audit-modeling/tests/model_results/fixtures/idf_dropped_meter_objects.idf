@@ -1,0 +1,20 @@
+
+Output:Meter:MeterFileOnly,
+  Electricity:Facility 1,                 !- Key Name
+  Hourly;                                 !- Reporting Frequency
+
+Output:Meter:MeterFileOnly,
+  Electricity:Facility 2,                 !- Key Name
+  Monthly;                                !- Reporting Frequency
+
+Output:Meter:MeterFileOnly,
+  NaturalGas:Facility 1,                  !- Key Name
+  Hourly;                                 !- Reporting Frequency
+
+Output:Meter:MeterFileOnly,
+  NaturalGas:Facility 2,                  !- Key Name
+  Monthly;                                !- Reporting Frequency
+
+Output:Meter:MeterFileOnly,
+  Propane:Facility,                       !- Key Name
+  Hourly;                                 !- Reporting Frequency

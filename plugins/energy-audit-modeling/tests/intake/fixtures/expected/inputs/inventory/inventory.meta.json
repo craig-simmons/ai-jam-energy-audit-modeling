@@ -1,0 +1,19 @@
+{
+  "inputs": [
+    {
+      "path": "inputs/client/equipment-inventory.csv",
+      "role": "client_inventory",
+      "sha256": "a76a891adc97c09307323d37b8b660bf69c277272afb8b75702e7318ac570533"
+    }
+  ],
+  "outputs": {
+    "inputs/inventory/inventory-long.csv": "595009359f869d442eea9461aec49cfb287ffd5612966030991a221da12a2e26",
+    "inputs/inventory/inventory-wide.csv": "e226c29f0a76004ec8a78ade42629ac2c08f9cb5dff15b5122ce0d70a68d0e5d"
+  },
+  "schema_version": 1,
+  "units": 5,
+  "written_by": {
+    "tool": "eam-intake",
+    "version": "1.0.0"
+  }
+}

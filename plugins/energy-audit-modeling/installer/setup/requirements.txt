@@ -1,0 +1,29 @@
+# Python packages for the energy audit modeling bundle. install.bat installs these from the bundled
+# wheels folder (no internet), into the same Python 3.12 the tools use.
+# The openstudio-modeling plugin's own packages (mcp, pydantic, httpx) are not listed: that plugin installs them.
+# Generated from constraints.toml by scripts/gen_requirements.py. Do not edit by hand.
+
+# schema checks (model-results exporter, weather provenance records)
+jsonschema>=4.26
+
+# AMY weather builder and weather check (NOAA LCD v2, GSOM, NLR NSRDB)
+requests>=2.32
+pandas>=2.3
+numpy>=2.3
+
+# photo review (image-verifier)
+pyyaml>=6.0
+pillow>=11.3
+
+# ea1 Level 1 report (Word, workbook, charts) and intake (XLSX sources)
+python-docx>=1.2
+lxml>=6.0
+openpyxl>=3.1.5
+matplotlib>=3.10,<3.11
+
+# post-run analysis (calibration stats, charts)
+scipy>=1.17
+plotly>=6.5
+
+# install checks and the plugin's tests
+pytest>=9.0

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "passed": true,
+  "gates": [
+    {"name": "run_completed", "status": "pass", "detail": "Completed Successfully"},
+    {"name": "fuel_map", "status": "pass", "detail": "1 fuel mapped"},
+    {"name": "topology_zone_count", "status": "warn", "detail": "3 topology zones = 3 conditioned zones in the summary; 2 zone(s) with no HVAC set aside, 9,000 sf, 8.3% of the building (over 5%: a conditioned zone may have lost its HVAC): Z MECH 1,500 sf, Z STORAGE 7,500 sf"},
+    {"name": "schema_valid", "status": "pass", "detail": "ok"}
+  ],
+  "topology_idle_zones": {"zones": [{"zone": "Z MECH", "floor_area_sf": 1500.0},
+                                    {"zone": "Z STORAGE", "floor_area_sf": 7500.0}],
+                          "floor_area_sf": 9000.0, "pct_of_building": 8.31, "warn_threshold_pct": 5.0},
+  "fuels": [
+    {"eplus_fuel": "Electricity", "fuel": "Electricity", "proxy": false, "annual_kbtu": 3412000.0,
+     "annual_native": 1000000.0, "native_unit": "kWh"}
+  ],
+  "annual_end_uses": [
+    {"end_use": "Interior Lighting", "eplus_fuel": "Electricity", "fuel": "Electricity", "kbtu": 1000000.0, "proxy": false, "subcategory": "General"},
+    {"end_use": "Fans", "eplus_fuel": "Electricity", "fuel": "Electricity", "kbtu": 341200.0, "proxy": false, "subcategory": "General"},
+    {"end_use": "Pumps", "eplus_fuel": "Electricity", "fuel": "Electricity", "kbtu": 3412.0, "proxy": false, "subcategory": "Loop"},
+    {"end_use": "Pumps", "eplus_fuel": "Electricity", "fuel": "Electricity", "kbtu": 6824.0, "proxy": false, "subcategory": "DHW Recirc"}
+  ],
+  "calibration": {
+    "status": "not_graded_typical_weather",
+    "weather_basis": "typical",
+    "fuels": []
+  },
+  "unmet_hours": {
+    "facility": {"occupied_heating_h": 12.5, "occupied_cooling_h": 1.17},
+    "zones": []
+  },
+  "warnings": []
+}

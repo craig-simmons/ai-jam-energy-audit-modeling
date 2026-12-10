@@ -1,0 +1,12 @@
+{
+  "Electricity": {
+    "fuel": "Electricity",
+    "proxy": false,
+    "basis": "Test fixture: metered electric service."
+  },
+  "NaturalGas": {
+    "fuel": "Propane",
+    "proxy": true,
+    "basis": "Test fixture: the model's NaturalGas objects stand in for propane equipment; the site buys propane by delivery."
+  }
+}

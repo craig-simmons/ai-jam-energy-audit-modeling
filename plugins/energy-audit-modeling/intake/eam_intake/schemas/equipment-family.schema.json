@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "eam/equipment-family.schema.json",
+  "title": "One row of photos/equipment-inventory.csv (writer: photo review; reader: modeling). Every column is a string.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "family_id", "equipment_type", "fuel", "count", "units", "capacity_total",
+               "capacity_unit", "capacity_basis", "efficiency_cw", "efficiency_metric", "efficiency_source",
+               "efficiency_coverage", "age_min_year", "age_max_year", "age_source", "evidence"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "family_id": {"type": "string", "minLength": 1},
+    "equipment_type": {"enum": ["rtu", "split_system", "heat_pump", "vrf", "furnace", "boiler", "chiller",
+                                "cooling_tower", "water_heater", "unit_heater", "unit_ventilator", "erv", "ahu",
+                                "fan_coil", "pump", "fan", "other"]},
+    "fuel": {"enum": ["electricity", "natural_gas", "propane", "fuel_oil_2"]},
+    "count": {"type": "string", "pattern": "^[1-9]\\d*$"},
+    "units": {"type": "string", "minLength": 1, "description": "unit ids joined with ';'; their number equals count"},
+    "capacity_total": {"type": "string", "pattern": "^\\d+(\\.\\d+)?$"},
+    "capacity_unit": {"enum": ["tons", "MBH", "kW", "hp", "gal"]},
+    "capacity_basis": {"enum": ["cooling", "heating_input", "heating_output", "motor", "storage"]},
+    "efficiency_cw": {"type": "string", "pattern": "^(\\d+(\\.\\d+)?)?$", "description": "capacity-weighted efficiency, a CEG convention"},
+    "efficiency_metric": {"enum": ["EER", "IEER", "SEER", "SEER2", "COP", "HSPF", "HSPF2", "AFUE", "Et", "Ec", "UEF",
+                                   "EF", "none"]},
+    "efficiency_source": {"enum": ["ahri", "nameplate", "client_inventory", "code_minimum", "unknown"],
+                          "description": "the weakest source any unit in the family used"},
+    "efficiency_coverage": {"type": "string", "pattern": "^((0|1)(\\.\\d+)?|\\.\\d+)?$", "description": "share of capacity with a known efficiency"},
+    "age_min_year": {"type": "string", "pattern": "^(\\d{4})?$"},
+    "age_max_year": {"type": "string", "pattern": "^(\\d{4})?$"},
+    "age_source": {"enum": ["serial_decode", "nameplate_date", "client_inventory", "unknown"]},
+    "evidence": {"type": "string", "description": "photo files or inventory rows, ';'-joined"}
+  }
+}

@@ -1,0 +1,101 @@
+# The one place the energy audit tools set Python package minimums. Each tool's requirements file is generated
+# from it by scripts/gen_requirements.py; a test fails when a generated file differs. Edit here, then run
+#   python scripts/gen_requirements.py
+# One minimum per package, for every tool that uses it. A package may also set `below` (an exclusive cap) with a
+# `below_reason`, only for a version known to break a tool. The ea2 packages (flask, jinja2, pint, pypdf, piexif,
+# pillow-heif) are gone: ea2 is not part of the ea1 workflow.
+
+[targets.bundle]
+file = "installer/setup/requirements.txt"
+header = """Python packages for the energy audit modeling bundle. install.bat installs these from the bundled
+wheels folder (no internet), into the same Python 3.12 the tools use.
+The openstudio-modeling plugin's own packages (mcp, pydantic, httpx) are not listed: that plugin installs them."""
+
+[targets.weather]
+file = "../energy-audit-weather/installer/setup/requirements.txt"
+header = """Python packages for the energy audit weather bundle. install.bat installs these from the bundled
+wheels folder (no internet), into the same Python 3.12 the tools use."""
+
+[targets.ea1-report]
+file = "../energy-audit-report/skills/ea1-report/requirements.txt"
+header = """Python packages for the ea1 Level 1 report (the energy-audit-report plugin). tools/check_deps.py reads
+this file and checks each one imports within its bounds, in the modeling bundle's Python first, then yours."""
+groups = false
+
+[targets.photo-review]
+file = "../photo-review/skills/image-verifier/requirements.txt"
+header = """Python packages for photo review (the photo-review plugin). tools/check_deps.py reads this file and checks
+that each one imports at its minimum, in the modeling bundle's Python first, then yours.
+Optional, imported only when used: openpyxl (an .xlsx inventory, merge --xlsx-out); playwright (the viewer
+render test)."""
+groups = false
+
+# group sets the comment heading a package sits under, in the order groups first appear (targets with
+# groups = false get a plain list)
+[packages.jsonschema]
+min = "4.26"
+group = "schema checks (model-results exporter, weather provenance records)"
+targets = ["bundle", "ea1-report", "weather"]
+
+[packages.requests]
+min = "2.32"
+group = "AMY weather builder and weather check (NOAA LCD v2, GSOM, NLR NSRDB)"
+targets = ["bundle", "weather"]
+
+[packages.pandas]
+min = "2.3"
+group = "AMY weather builder and weather check (NOAA LCD v2, GSOM, NLR NSRDB)"
+targets = ["bundle", "weather"]
+
+[packages.numpy]
+min = "2.3"
+group = "AMY weather builder and weather check (NOAA LCD v2, GSOM, NLR NSRDB)"
+targets = ["bundle", "ea1-report", "weather"]
+
+[packages.pyyaml]
+min = "6.0"
+group = "photo review (image-verifier)"
+targets = ["bundle", "photo-review"]
+
+[packages.pillow]
+min = "11.3"
+group = "photo review (image-verifier)"
+targets = ["bundle", "ea1-report", "photo-review"]
+
+[packages.python-docx]
+min = "1.2"
+group = "ea1 Level 1 report (Word, workbook, charts) and intake (XLSX sources)"
+targets = ["bundle", "ea1-report"]
+
+[packages.lxml]
+min = "6.0"
+group = "ea1 Level 1 report (Word, workbook, charts) and intake (XLSX sources)"
+targets = ["bundle"]
+
+[packages.openpyxl]
+min = "3.1.5"
+group = "ea1 Level 1 report (Word, workbook, charts) and intake (XLSX sources)"
+targets = ["bundle", "ea1-report"]
+
+[packages.matplotlib]
+min = "3.10"
+below = "3.11"
+below_reason = """matplotlib 3.11.2 draws Calibri at 6-7 pt with almost no ink, so the ea1 charts lost every axis label,
+legend entry and pie callout (seen 2026-11-04, reproduced 2026-11-05). ea1.charts also probes the font and falls back."""
+group = "ea1 Level 1 report (Word, workbook, charts) and intake (XLSX sources)"
+targets = ["bundle", "ea1-report"]
+
+[packages.scipy]
+min = "1.17"
+group = "post-run analysis (calibration stats, charts)"
+targets = ["bundle"]
+
+[packages.plotly]
+min = "6.5"
+group = "post-run analysis (calibration stats, charts)"
+targets = ["bundle"]
+
+[packages.pytest]
+min = "9.0"
+group = "install checks and the plugin's tests"
+targets = ["bundle", "weather"]

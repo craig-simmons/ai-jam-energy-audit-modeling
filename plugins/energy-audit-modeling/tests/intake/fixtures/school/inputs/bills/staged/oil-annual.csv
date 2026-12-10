@@ -1,0 +1,2 @@
+record_type,fuel,account,meter,start_read,end_read,quantity,unit,cost,source_file,source_page,span_basis
+total,fuel_oil_2,EX-OIL-1,,2022-12-31,2023-12-31,800,gal,3000.00,inputs/client/fuel-summary.pdf,2,stated

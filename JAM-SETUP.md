@@ -28,8 +28,9 @@ C:\AI-Jam\energy-audit-modeling-jam\
   JAM-SETUP.md                         this guide
 ```
 
-**Or get it from GitHub.** If Craig has given you access to the private repository
-`craig-simmons/ai-jam-energy-audit-modeling`, you can clone it to the same place instead of using the zip:
+**Or get it from GitHub.** The same files are in the public repository
+[craig-simmons/ai-jam-energy-audit-modeling](https://github.com/craig-simmons/ai-jam-energy-audit-modeling). You can
+clone it to the same place instead of using the zip:
 
 ```powershell
 git clone https://github.com/craig-simmons/ai-jam-energy-audit-modeling.git C:\AI-Jam\energy-audit-modeling-jam
